@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "cross-ats-career-site-jobs-api",
+  "title": "Career Site Jobs API — Greenhouse, Lever & Ashby ATS Scraper",
+  "description": "Collect official job listings with office-policy evidence, salary bands and stable change hashes from authorized Greenhouse, Lever and Ashby boards.",
+  "version": "0.0",
+  "defaultMemoryMbytes": 1024,
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": "..",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

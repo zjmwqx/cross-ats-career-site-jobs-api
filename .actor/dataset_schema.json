@@ -1,0 +1,207 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "companySlug": {
+        "type": "string"
+      },
+      "jobId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "department": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "workplace": {
+        "type": "string"
+      },
+      "workplaceReason": {
+        "type": "string"
+      },
+      "officeContradictionExcerpt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "remoteRegionEvidence": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "salaryMin": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "salaryMax": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "salaryCurrency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "salaryPeriod": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "salaryAnnualUsdEst": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "salarySourceText": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "seniority": {
+        "type": "string"
+      },
+      "techTags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "isAgencySuspected": {
+        "type": "boolean"
+      },
+      "postedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "jobUrl": {
+        "type": "string"
+      },
+      "applyUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sourceApiUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sourceWorkplaceType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sourceIsRemote": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "contentHash": {
+        "type": "string"
+      },
+      "capturedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "provider",
+      "companySlug",
+      "jobId",
+      "title",
+      "department",
+      "workplace",
+      "workplaceReason",
+      "officeContradictionExcerpt",
+      "locations",
+      "remoteRegionEvidence",
+      "salaryMin",
+      "salaryMax",
+      "salaryCurrency",
+      "salaryPeriod",
+      "salaryAnnualUsdEst",
+      "salarySourceText",
+      "seniority",
+      "techTags",
+      "isAgencySuspected",
+      "postedAt",
+      "jobUrl",
+      "applyUrl",
+      "sourceApiUrl",
+      "sourceWorkplaceType",
+      "sourceIsRemote",
+      "contentHash",
+      "capturedAt"
+    ]
+  },
+  "views": {
+    "jobs": {
+      "title": "Validated jobs",
+      "transformation": {
+        "fields": [
+          "provider",
+          "companySlug",
+          "title",
+          "workplace",
+          "workplaceReason",
+          "salaryAnnualUsdEst",
+          "locations",
+          "seniority",
+          "techTags",
+          "jobUrl",
+          "capturedAt"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": {
+            "label": "Job title",
+            "format": "text"
+          },
+          "workplace": {
+            "label": "Workplace",
+            "format": "text"
+          },
+          "jobUrl": {
+            "label": "Employer listing",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

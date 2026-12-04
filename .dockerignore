@@ -1,0 +1,10 @@
+**
+!src/
+!src/*.py
+!examples/
+!examples/synthetic.json
+!.actor/
+!.actor/*.json
+!requirements.txt
+!Dockerfile
+src/package_actor.py

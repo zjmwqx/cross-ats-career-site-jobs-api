@@ -1,0 +1,127 @@
+{
+  "title": "Choose authorized career boards or preview the sample",
+  "description": "Empty input runs the free synthetic preview.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "boards": {
+      "type": "array",
+      "title": "Public job boards",
+      "description": "Enter provider and slug pairs for boards you may process.",
+      "editor": "json",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "title": "ATS provider",
+            "description": "The platform hosting this board.",
+            "type": "string",
+            "enum": [
+              "greenhouse",
+              "lever",
+              "ashby"
+            ]
+          },
+          "slug": {
+            "title": "Company slug",
+            "description": "The company identifier from the public career board URL.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+          }
+        },
+        "required": [
+          "provider",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 50
+    },
+    "preset": {
+      "type": "string",
+      "title": "Board preset",
+      "description": "Leave empty boards on None for a free preview. AI tech starter selects live boards.",
+      "editor": "select",
+      "enum": [
+        "none",
+        "demo_synthetic",
+        "ai_tech_starter"
+      ],
+      "enumTitles": [
+        "None (empty input previews demo)",
+        "Synthetic demo (free)",
+        "AI tech starter (live)"
+      ],
+      "default": "none"
+    },
+    "demoMode": {
+      "type": "boolean",
+      "title": "Force synthetic preview",
+      "description": "Return fictional jobs in OUTPUT, even if boards were supplied.",
+      "editor": "checkbox",
+      "default": false
+    },
+    "workplaceFilter": {
+      "type": "string",
+      "title": "Workplace filter",
+      "description": "Remote excludes postings with a conflicting office requirement.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "remote",
+        "hybrid",
+        "onsite",
+        "unknown"
+      ],
+      "default": "all"
+    },
+    "keywords": {
+      "type": "array",
+      "title": "Title or skill keywords",
+      "description": "Match any keyword against title or extracted technology tags, case-insensitively.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeAgencies": {
+      "type": "boolean",
+      "title": "Exclude suspected agencies",
+      "description": "Filter postings that explicitly describe recruiting for a client.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "minSalaryUsd": {
+      "type": "number",
+      "title": "Minimum annual USD base",
+      "description": "Include roles whose disclosed USD lower bound meets this threshold. Hourly rates assume 2,080 hours per year.",
+      "editor": "number",
+      "minimum": 0
+    },
+    "maxJobsPerBoard": {
+      "type": "integer",
+      "title": "Maximum jobs per board",
+      "description": "Maximum matching, unique jobs selected from one board.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 200
+    },
+    "maxTotalJobs": {
+      "type": "integer",
+      "title": "Maximum total jobs",
+      "description": "Upper bound across all boards. Your run budget can lower this further.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 500
+    },
+    "authorized": {
+      "type": "boolean",
+      "title": "I am authorized to process these boards",
+      "description": "Required for live boards, including the AI tech starter preset.",
+      "editor": "checkbox",
+      "default": false
+    }
+  }
+}

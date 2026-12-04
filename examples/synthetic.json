@@ -1,0 +1,103 @@
+{
+  "greenhouse": {
+    "jobs": [
+      {
+        "id": 1101,
+        "title": "Senior Python Engineer",
+        "location": {
+          "name": "Remote – US"
+        },
+        "departments": [
+          {
+            "name": "Platform"
+          }
+        ],
+        "absolute_url": "https://example.org/jobs/1101",
+        "first_published": "2026-01-12T09:00:00Z",
+        "content": "&lt;p&gt;Build Python and SQL services. Base salary: $150k–$220k per year. Candidates must be based in the United States.&lt;/p&gt;"
+      },
+      {
+        "id": 1102,
+        "title": "Product Designer",
+        "location": {
+          "name": "Remote"
+        },
+        "absolute_url": "https://example.org/jobs/1102",
+        "content": "This team requires 3 days in office each week."
+      }
+    ]
+  },
+  "lever": [
+    {
+      "id": "example-2201",
+      "text": "Staff Backend Engineer",
+      "categories": {
+        "team": "Core",
+        "department": "Engineering",
+        "location": "London",
+        "allLocations": [
+          "London"
+        ]
+      },
+      "workplaceType": "hybrid",
+      "createdAt": 1711929600000,
+      "hostedUrl": "https://example.org/jobs/2201",
+      "applyUrl": "https://example.org/jobs/2201/apply",
+      "descriptionPlain": "Design distributed services.",
+      "lists": [
+        {
+          "text": "Skills",
+          "content": "<li>Rust and Docker</li>"
+        }
+      ],
+      "salaryRange": {
+        "currency": "GBP",
+        "min": 70000,
+        "max": 95000,
+        "interval": "per-year-salary"
+      }
+    }
+  ],
+  "ashby": {
+    "jobs": [
+      {
+        "id": "example-3301",
+        "title": "Junior Data Engineer",
+        "department": "Data",
+        "workplaceType": "Remote",
+        "isRemote": true,
+        "isListed": true,
+        "location": "Remote, Canada",
+        "secondaryLocations": [
+          {
+            "location": "Remote, United States"
+          }
+        ],
+        "publishedAt": "2026-02-01T00:00:00Z",
+        "jobUrl": "https://example.org/jobs/3301",
+        "applyUrl": "https://example.org/jobs/3301/apply",
+        "descriptionPlain": "Work with PostgreSQL and Python.",
+        "shouldDisplayCompensationOnJobPostings": true,
+        "compensation": {
+          "compensationTiers": [],
+          "summaryComponents": [
+            {
+              "compensationType": "Salary",
+              "currencyCode": "USD",
+              "minValue": 50,
+              "maxValue": 70,
+              "interval": "Hourly",
+              "summary": "$50–$70 per hour"
+            }
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "title": "Unlisted draft",
+        "isListed": false,
+        "jobUrl": "https://example.org/draft"
+      }
+    ]
+  }
+}

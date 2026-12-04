@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Cross-ATS results",
+  "properties": {
+    "jobs": {
+      "type": "string",
+      "title": "Validated jobs",
+      "description": "Normalized live records from the selected boards.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "demo": {
+      "type": "string",
+      "title": "Synthetic demo result",
+      "description": "Fictional preview rows in demo mode, or board status and delivery counts in live mode.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}
