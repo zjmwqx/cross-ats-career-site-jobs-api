@@ -1,9 +1,9 @@
 {
   "actorSpecification": 1,
   "name": "cross-ats-career-site-jobs-api",
-  "title": "Career Site Jobs API — Greenhouse, Lever & Ashby ATS Scraper",
-  "description": "Collect normalized job listings from Greenhouse, Lever, and Ashby with salary bands, workplace evidence, and stable change hashes.",
-  "version": "0.2",
+  "title": "Startup & Tech Jobs Feed API — Pre-Indexed ATS + AI Salary & Remote",
+  "description": "Search 2,000+ pre-indexed startup and tech boards across Greenhouse, Lever, Ashby and Workable. Get AI-enriched USD salary bands, verified remote regions, visa sponsorship and tech stacks in about 3 seconds. No company slugs required.",
+  "version": "0.3",
   "defaultMemoryMbytes": 1024,
   "dockerfile": "../Dockerfile",
   "dockerContextDir": "..",

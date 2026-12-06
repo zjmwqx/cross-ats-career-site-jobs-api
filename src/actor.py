@@ -5,6 +5,7 @@ import os
 from decimal import Decimal
 
 from .fetcher import collect
+from . import feed_client
 from .preview import preview
 from .settings import parse_input
 
@@ -47,7 +48,7 @@ def batches(rows):
         yield batch
 
 
-async def execute(actor, value, *, collector=collect):
+async def execute(actor, value, *, collector=collect, feed_collector=None):
     settings = parse_input(value)
     if settings.demo:
         output = preview(settings)
@@ -62,7 +63,12 @@ async def execute(actor, value, *, collector=collect):
         raise ValueError("Configure pay-per-event pricing before a live cloud run")
     if state is None:
         limit = budget_limit(manager, settings.total, os.getenv("ACTOR_MAX_TOTAL_CHARGE_USD"))
-        rows, reports = await collector(settings, limit)
+        summary = {"mode": settings.mode, "demo": False, "datasetItems": 0, "itemLimit": limit}
+        if settings.mode == "feed":
+            fetch = feed_collector or feed_client.fetch_feed_jobs
+            rows, summary["indexMeta"] = await fetch(settings, limit)
+        else:
+            rows, summary["boards"] = await collector(settings, limit)
         keys = [row["key"] for row in rows]
         if len(keys) != len(set(keys)) or len(keys) > limit:
             raise ValueError("Collector exceeded the unique paid-item limit")
@@ -71,7 +77,7 @@ async def execute(actor, value, *, collector=collect):
             await actor.set_value(f"CROSS-ATS-BATCH-{i}", batch)
             parts.append([row["key"] for row in batch])
         state = {"parts": parts, "next": 0, "pending": False, "complete": False,
-                 "summary": {"demo": False, "boards": reports, "datasetItems": 0, "itemLimit": limit}}
+                 "summary": summary}
         await actor.set_value(STATE, state)
 
     dataset = await actor.open_dataset()

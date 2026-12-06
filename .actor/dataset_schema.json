@@ -7,16 +7,28 @@
         "type": "string"
       },
       "provider": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "companySlug": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "jobId": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "title": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "department": {
         "type": [
@@ -28,7 +40,10 @@
         "type": "string"
       },
       "workplaceReason": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "officeContradictionExcerpt": {
         "type": [
@@ -94,7 +109,10 @@
         }
       },
       "isAgencySuspected": {
-        "type": "boolean"
+        "type": [
+          "boolean",
+          "null"
+        ]
       },
       "postedAt": {
         "type": [
@@ -103,7 +121,10 @@
         ]
       },
       "jobUrl": {
-        "type": "string"
+        "type": [
+          "string",
+          "null"
+        ]
       },
       "applyUrl": {
         "type": [
@@ -133,6 +154,69 @@
         "type": "string"
       },
       "capturedAt": {
+        "type": "string"
+      },
+      "companyName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "remoteType": {
+        "type": "string"
+      },
+      "salaryMinUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "salaryMaxUsd": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "visaSponsorship": {
+        "type": "string"
+      },
+      "seniorityLevel": {
+        "type": "string"
+      },
+      "roleCategory": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "techStack": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "aiOneLineSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "enrichmentSource": {
+        "type": "string"
+      },
+      "firstSeenAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lastSeenAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "recordHash": {
         "type": "string"
       }
     },
@@ -164,25 +248,40 @@
       "sourceWorkplaceType",
       "sourceIsRemote",
       "contentHash",
-      "capturedAt"
+      "capturedAt",
+      "companyName",
+      "remoteType",
+      "salaryMinUsd",
+      "salaryMaxUsd",
+      "visaSponsorship",
+      "seniorityLevel",
+      "roleCategory",
+      "techStack",
+      "aiOneLineSummary",
+      "enrichmentSource",
+      "firstSeenAt",
+      "lastSeenAt",
+      "recordHash"
     ]
   },
   "views": {
     "jobs": {
-      "title": "Validated jobs",
+      "title": "Startup & tech jobs",
       "transformation": {
         "fields": [
-          "provider",
-          "companySlug",
+          "companyName",
           "title",
-          "workplace",
-          "workplaceReason",
-          "salaryAnnualUsdEst",
-          "locations",
-          "seniority",
-          "techTags",
+          "provider",
+          "remoteType",
+          "salaryMinUsd",
+          "salaryMaxUsd",
+          "seniorityLevel",
+          "roleCategory",
+          "techStack",
+          "visaSponsorship",
+          "aiOneLineSummary",
           "jobUrl",
-          "capturedAt"
+          "postedAt"
         ]
       },
       "display": {
@@ -190,10 +289,6 @@
         "properties": {
           "title": {
             "label": "Job title",
-            "format": "text"
-          },
-          "workplace": {
-            "label": "Workplace",
             "format": "text"
           },
           "jobUrl": {

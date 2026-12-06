@@ -1,17 +1,17 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "Cross-ATS results",
+  "title": "Startup & Tech Jobs Feed API results",
   "properties": {
     "jobs": {
       "type": "string",
-      "title": "Validated jobs",
-      "description": "Normalized live records from the selected boards.",
+      "title": "Job records",
+      "description": "Jobs delivered to the default dataset from the index or selected boards.",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "demo": {
       "type": "string",
-      "title": "Synthetic demo result",
-      "description": "Fictional preview rows in demo mode, or board status and delivery counts in live mode.",
+      "title": "Run summary and free preview",
+      "description": "Feed index metadata, direct board reports or fictional preview rows, with the delivered item count.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
     }
   }

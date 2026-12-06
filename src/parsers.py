@@ -1,12 +1,11 @@
-"""Normalize the three public ATS responses without following any posting links."""
-import hashlib
+"""Normalize public ATS responses without following posting links."""
 import html
-import json
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from .salary import salary
+from .records import fingerprint, record_hash
 from .settings import ENDPOINTS
 
 DAYS = r"(?:one|two|three|four|five|[1-5])(?:\s*[-–]\s*[1-5])?\s*days?"
@@ -36,6 +35,20 @@ LEVELS = (
     ("junior", r"\b(?:junior|jr|entry[- ]level|new grad(?:uate)?)\b"),
     ("mid", r"\b(?:mid[- ]level|intermediate|ii)\b"),
 )
+ROLE_PATTERNS = (
+    ("ai_ml", r"\b(?:ai|ml|machine learning|artificial intelligence|deep learning)\b"),
+    ("security", r"\b(?:cybersecurity|security)\b"),
+    ("mobile", r"\b(?:mobile|ios|android)\b"),
+    ("fullstack", r"\bfull[- ]?stack\b"), ("frontend", r"\bfront[- ]?end\b"),
+    ("backend", r"\bback[- ]?end\b"), ("data", r"\b(?:data|analytics)\b"),
+    ("infra_devops", r"\b(?:devops|infrastructure|site reliability|sre)\b"),
+    ("product_design", r"\b(?:product designer|product design|product manager|ux|ui)\b"),
+    ("gtm_ops", r"\b(?:sales|marketing|revenue operations|account executive)\b"),
+    ("research", r"\bresearch(?:er)?\b"),
+)
+VISA_NO = re.compile(r"\b(?:no visa sponsorship|visa sponsorship (?:is )?(?:not available|not offered)|"
+                     r"(?:cannot|do not|does not|unable to) (?:provide|offer) visa sponsorship)\b", re.I)
+VISA_YES = re.compile(r"\b(?:visa sponsorship (?:is available|is offered)|we (?:offer|provide) visa sponsorship)\b", re.I)
 
 
 def plain(value):
@@ -56,7 +69,7 @@ def link(value):
 
 
 def workplace(label, flag, locations, body):
-    mode = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite", "on-site": "onsite",
+    mode = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite", "on-site": "onsite", "on_site": "onsite",
             "on site": "onsite", "in office": "onsite", "in-office": "onsite"}.get(str(label).strip().lower())
     reason = "employer_workplace_type"
     if not mode:
@@ -94,7 +107,35 @@ def lever_date(value):
         return None
 
 
-def normalize(provider, slug, job, captured):
+def remote_type(mode, evidence):
+    if mode != "remote":
+        return mode
+    regions = set()
+    for label in evidence:
+        label = re.sub(r"\b(?:fully remote|remote|only|candidates must be based in|the)\b", "", label,
+                       flags=re.I).strip(" ,–—-()").lower()
+        if label in ("united states", "us", "usa", "u.s."):
+            regions.add("us_remote")
+        elif label in ("european union", "eu"):
+            regions.add("eu_remote")
+        elif label in ("asia pacific", "apac"):
+            regions.add("apac_remote")
+        elif label in ("global", "worldwide", "anywhere"):
+            regions.add("global_remote")
+        elif label:
+            regions.add("regional_remote")
+    if len(regions) == 1:
+        return regions.pop()
+    return "regional_remote" if regions else "any_remote"
+
+
+def workable_location(location):
+    if isinstance(location, dict):
+        return ", ".join(str(location[k]) for k in ("city", "region", "country") if location.get(k))
+    return location
+
+
+def normalize(provider, slug, job, captured, *, company=None):
     if not isinstance(job, dict) or job.get("isListed") is False or (
         provider == "ashby" and job.get("isListed") is not True
     ):
@@ -125,9 +166,26 @@ def normalize(provider, slug, job, captured):
         dept, label, flag = job.get("department") or job.get("team"), job.get("workplaceType"), job.get("isRemote")
         locations = [job.get("location"), *(d.get("location") for d in job.get("secondaryLocations") or [] if isinstance(d, dict))]
         body, posted = plain(job.get("descriptionPlain") or job.get("descriptionHtml")), job.get("publishedAt")
+    elif provider == "workable":
+        title = job.get("title") or job.get("full_title")
+        url = link(job.get("url")) or link(job.get("shortlink"))
+        apply = link(job.get("application_url")) or url
+        dept = job.get("department")
+        if isinstance(dept, list):
+            dept = ", ".join(d for d in dept if isinstance(d, str)) or None
+        label = job.get("workplace_type") or job.get("workplace")
+        flag = job.get("telecommuting", job.get("remote"))
+        locations = [workable_location(loc) for loc in job.get("locations") or []]
+        locations.append(workable_location(job.get("location") or job))
+        sections = (job.get("description"), job.get("requirements"), job.get("benefits"))
+        body = " ".join(plain(s) for s in sections if s)
+        posted = job.get("published_on") or job.get("created_at")
+        company = job.get("company_name") or company
     else:
         raise ValueError("Unsupported ATS provider")
     job_id = job.get("id")
+    if provider == "workable":
+        job_id = job.get("shortcode") or job_id
     if not job_id and provider == "ashby" and url:
         job_id = urlsplit(url).path.rstrip("/").split("/")[-1]
     if not url or not isinstance(title, str) or not title.strip() or type(job_id) not in (int, str) or not job_id:
@@ -148,15 +206,28 @@ def normalize(provider, slug, job, captured):
     row = {"key": f"{provider}:{slug.lower()}:{job_id}", "provider": provider, "companySlug": slug, "jobId": str(job_id),
            "title": title.strip(), "department": dept, "workplace": mode, "workplaceReason": reason,
            "officeContradictionExcerpt": excerpt, "locations": locations, "remoteRegionEvidence": region,
-           **salary(provider, job, body),
            "seniority": next((k for k, p in LEVELS if re.search(p, title, re.I)), "unknown"),
            "techTags": [tag for tag, pat in TECH_PATTERNS.items() if pat.search(text)],
            "isAgencySuspected": bool(AGENCY.search(text)), "postedAt": posted if isinstance(posted, str) else None,
            "jobUrl": url, "applyUrl": apply, "sourceApiUrl": ENDPOINTS[provider].format(slug),
            "sourceWorkplaceType": label, "sourceIsRemote": flag}
-    content = json.dumps([row, body], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    row["contentHash"] = hashlib.sha256(content.encode()).hexdigest()
-    row["capturedAt"] = captured
+    pay = salary(provider, job, body)
+    low, high = pay.pop("salaryMinUsd"), pay.pop("salaryMaxUsd")
+    row.update(pay)
+    # Preserve historical direct-mode content hashes for existing consumers.
+    row["contentHash"] = fingerprint([row, body])
+    visa = "unknown"
+    if VISA_NO.search(body):
+        visa = "no"
+    elif VISA_YES.search(body):
+        visa = "yes"
+    row.update(companyName=company or slug, remoteType=remote_type(mode, region),
+               salaryMinUsd=low, salaryMaxUsd=high, visaSponsorship=visa,
+               seniorityLevel=row["seniority"], techStack=row["techTags"],
+               roleCategory=next((k for k, p in ROLE_PATTERNS if re.search(p, title, re.I)), "other"),
+               aiOneLineSummary=None, enrichmentSource="rules", firstSeenAt=captured,
+               lastSeenAt=captured, capturedAt=captured)
+    row["recordHash"] = record_hash(row)
     return row
 
 

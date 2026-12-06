@@ -14,7 +14,11 @@
         ],
         "absolute_url": "https://example.org/jobs/1101",
         "first_published": "2026-01-12T09:00:00Z",
-        "content": "&lt;p&gt;Build Python and SQL services. Base salary: $150k–$220k per year. Candidates must be based in the United States.&lt;/p&gt;"
+        "content": "&lt;p&gt;Build Python and SQL services. Base salary: $150k–$220k per year. Candidates must be based in the United States.&lt;/p&gt;",
+        "fictionalEnrichment": {
+          "roleCategory": "backend",
+          "aiOneLineSummary": "Build Python services and query data with SQL."
+        }
       },
       {
         "id": 1102,
@@ -23,7 +27,11 @@
           "name": "Remote"
         },
         "absolute_url": "https://example.org/jobs/1102",
-        "content": "This team requires 3 days in office each week."
+        "content": "This team requires 3 days in office each week.",
+        "fictionalEnrichment": {
+          "roleCategory": "product_design",
+          "aiOneLineSummary": "Design product interfaces with three office days per week."
+        }
       }
     ]
   },
@@ -55,6 +63,10 @@
         "min": 70000,
         "max": 95000,
         "interval": "per-year-salary"
+      },
+      "fictionalEnrichment": {
+        "roleCategory": "backend",
+        "aiOneLineSummary": "Design distributed services with Rust and Docker."
       }
     }
   ],
@@ -90,6 +102,10 @@
               "summary": "$50–$70 per hour"
             }
           ]
+        },
+        "fictionalEnrichment": {
+          "roleCategory": "data",
+          "aiOneLineSummary": "Develop data pipelines with PostgreSQL and Python."
         }
       },
       {
@@ -97,6 +113,29 @@
         "title": "Unlisted draft",
         "isListed": false,
         "jobUrl": "https://example.org/draft"
+      }
+    ]
+  },
+  "workable": {
+    "name": "Example Robotics",
+    "jobs": [
+      {
+        "shortcode": "EX4401",
+        "title": "AI Engineer",
+        "department": "Machine Learning",
+        "url": "https://example.org/jobs/4401",
+        "application_url": "https://example.org/jobs/4401/apply",
+        "city": "Boston",
+        "country": "United States",
+        "telecommuting": true,
+        "created_at": "2026-03-01T12:00:00Z",
+        "description": "Build PyTorch models in Python. Candidates must be based in the United States. Annual base salary: $140k–$180k.",
+        "benefits": "Visa sponsorship is available.",
+        "fictionalEnrichment": {
+          "roleCategory": "ai_ml",
+          "visaSponsorship": "yes",
+          "aiOneLineSummary": "Build and evaluate PyTorch models remotely within the United States."
+        }
       }
     ]
   }

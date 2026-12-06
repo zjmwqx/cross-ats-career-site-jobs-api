@@ -53,6 +53,12 @@ def salary(provider, job, body):
         currency, unit = c.get("currency"), period(str(c.get("interval")))
         source = job.get("salaryDescriptionPlain")
         body = source or body
+    elif provider == "workable" and isinstance(job.get("salary"), dict):
+        c = job["salary"]
+        low = number(c.get("salary_from", c.get("min")))
+        high = number(c.get("salary_to", c.get("max")))
+        currency = c.get("salary_currency") or c.get("currency")
+        unit = period(str(c.get("interval") or c.get("period")))
     elif job.get("pay_transparency_ranges"):
         c = job["pay_transparency_ranges"][0]
         lo, hi = number(c.get("min_cents")), number(c.get("max_cents"))
@@ -99,5 +105,7 @@ def salary(provider, job, body):
     currency = currency.upper() if isinstance(currency, str) else None
     factor = {"hour": 2080, "week": 52, "month": 12, "year": 1}.get(unit)
     estimate = round(low * factor, 2) if currency == "USD" and low is not None and factor else None
-    return {"salaryMin": low, "salaryMax": high, "salaryCurrency": currency, "salaryPeriod": unit,
+    upper = round(high * factor, 2) if currency == "USD" and high is not None and factor else None
+    return {"salaryMinUsd": estimate, "salaryMaxUsd": upper,
+            "salaryMin": low, "salaryMax": high, "salaryCurrency": currency, "salaryPeriod": unit,
             "salaryAnnualUsdEst": estimate, "salarySourceText": source[:1200] if source else None}

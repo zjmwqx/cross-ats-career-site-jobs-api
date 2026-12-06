@@ -65,10 +65,11 @@ async def board_rows(client, board, settings, captured, cap, sleep):
             raise ValueError("unexpected board response")
         if provider != "lever" and (payload.get("moreDataAvailable") or payload.get("nextPageUrl") or payload.get("nextCursor")):
             raise ValueError("unexpected board pagination")
+        company = payload.get("name") if provider == "workable" else None
         scanned += len(jobs)
         for job in jobs:
             try:
-                row = normalize(provider, slug, job, captured)
+                row = normalize(provider, slug, job, captured, company=company)
             except (AttributeError, TypeError, ValueError, KeyError):
                 invalid += 1
                 continue
@@ -88,7 +89,7 @@ async def board_rows(client, board, settings, captured, cap, sleep):
 
 async def collect(settings, cap, client=None, *, sleep=asyncio.sleep, deadline=75):
     if client is None:
-        async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "CrossATSJobs/0.0.1",
+        async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "CrossATSJobs/0.3",
                                      "Accept": "application/json"}) as http:
             return await collect(settings, cap, http, sleep=sleep, deadline=deadline)
     captured = now()

@@ -1,71 +1,193 @@
-# Career Site Jobs API — Greenhouse, Lever & Ashby ATS Scraper
+# Startup & Tech Jobs Feed API
 
-Turn Career Site Job Listings from boards you choose into one JSON or CSV feed. Use the Greenhouse jobs API, a Lever jobs scraper and the Ashby ATS API in a single run. Every live record links to its employer posting and official source API.
+Search **2,000+ pre-indexed startup and tech career boards** across Greenhouse, Lever, Ashby and Workable. Find roles by annual USD salary, verified remote region, visa sponsorship and tech stack. DeepSeek-enriched records include a one-line description and the employer’s job link.
 
-Build a Remote Jobs Dataset with office-policy evidence, or feed an AI Agent MCP workflow with salary bounds, stack tags and change hashes. A role labeled “Remote” that requires three office days a week is classified as `unknown` and includes the conflicting sentence. Live delivery costs **$2.50 / 1,000 jobs**, with zero startup fee and zero proxy overhead. At a comparison price of $12 / 1,000, a 4,000-row run costs $10 here versus $48. Apify's run pricing panel shows the effective price.
+The prefilled search targets **25 remote AI engineering jobs in about 3 seconds**. It searches the index directly, with zero company slugs to enter. The list price is **$1.50 / 1,000 delivered jobs**. At that rate, 25 jobs cost $0.0375 in Actor event charges. Apify Store Discounts apply at your plan’s effective price.
 
 ## Quickstart
 
-Click **Start** with the prefilled input to collect up to 25 real, normalized jobs from Figma (Greenhouse), Zoox (Lever), and Linear (Ashby). Open **Output → Validated jobs** to view the records in the **Default Dataset**.
-
-Set `demoMode: true` for the synthetic preview at **$0.000 in Actor event charges**. An empty API input `{}` also runs the preview. Open **Output → Synthetic demo result** (Storage → Key-value store → OUTPUT). Four fictional postings exercise all three adapters, including a conflicting remote label and an hourly USD range. The preview makes zero network requests to job boards and inserts zero dataset items. You can apply the filters to this preview.
-
-## Run on your own boards
-
-For each board you are authorized to process, use the slug from the employer's public board URL. A Greenhouse board ending in `/figma` has slug `figma`. Choose the **AI tech starter** preset for Figma (Greenhouse), Zoox (Lever) and Linear (Ashby), or supply boards explicitly. Confirm authorization for every selected board before a live run.
+Click **Start** with the Console prefill, or send this JSON as the Actor input. Open **Output → Job records** for results. Use the dataset export menu for JSON or CSV.
 
 ```json
 {
-  "boards": [{"provider":"greenhouse","slug":"figma"},{"provider":"ashby","slug":"linear"}],
-  "authorized": true,
-  "workplaceFilter": "remote",
-  "keywords": ["engineer", "Python"],
-  "maxJobsPerBoard": 100,
-  "maxTotalJobs": 150
+  "mode": "feed",
+  "query": "AI Engineer",
+  "remoteType": "any_remote",
+  "postedWithinDays": 30,
+  "enrichedOnly": true,
+  "maxTotalJobs": 25
 }
 ```
 
-With the preset, use `{"preset":"ai_tech_starter","authorized":true,"maxTotalJobs":10}`. Each delivered live dataset row is one `apify-default-dataset-item` event. The maximum charge and item limits apply before insertion. A budget below the price of one record yields zero paid rows. Filters and deduplication run before delivery.
+The Default Dataset holds one item per delivered job. The key-value store’s `OUTPUT` record holds `datasetItems`, the budget-adjusted `itemLimit`, delivery status and the service’s `indexMeta`. The number of results depends on current matches and your run budget. Apify startup time also affects end-to-end latency.
 
-## Read the feed
+### Free $0.000 preview
 
-| Field | Interpretation |
+Send `{}` or `{"demoMode": true}` to see five fictional postings from the four ATS platforms. Open **Output → Run summary and free preview** to read `OUTPUT.rows`. The examples include an hourly USD band, a contradictory office requirement and a role offering visa sponsorship. Demo makes zero network requests and writes zero dataset items. Both `{"mode":"demo"}` and the legacy `demo_synthetic` preset also select this preview.
+
+### Feed filters
+
+| Input | What it selects |
 | --- | --- |
-| `key`, `contentHash` | Upsert on provider, board and posting ID. Compare hashes to detect a change to normalized fields or description. Capture time is excluded. The same role on two ATSs retains two source identities. |
-| `workplace`, `workplaceReason`, `officeContradictionExcerpt` | Remote, hybrid, onsite or unknown. A conflicting mandatory-office sentence is retained for review. `sourceWorkplaceType` and `sourceIsRemote` preserve employer signals. |
-| `locations`, `remoteRegionEvidence` | Publisher location labels and explicit eligibility wording. Missing evidence stays empty. |
-| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryPeriod`, `salarySourceText` | First disclosed base-pay band, favoring structured fields. Original currency and source wording are preserved where supplied. Plain dollar signs default to USD. A five-figure base range with unspecified period is treated as annual. |
-| `salaryAnnualUsdEst` | Lower bound in USD per year. Hourly × 2,080, weekly × 52, monthly × 12. Other currencies and unknown periods produce null. `minSalaryUsd` filters on this estimate. |
-| `seniority`, `techTags`, `isAgencySuspected` | Title-based seniority, technology mentions and explicit third-party recruiting language. Agency filtering defaults on. |
-| `postedAt`, `capturedAt`, `jobUrl`, `applyUrl`, `sourceApiUrl` | Employer publication time when supplied, UTC capture time and original links. Greenhouse links to the job page containing its application form. |
+| `query` | Title or search terms, such as `AI Engineer`. |
+| `remoteType` | `all`, `any_remote`, `global_remote`, `us_remote`, `eu_remote`, `apac_remote`, `regional_remote`, `hybrid`, `onsite` or `unknown`. |
+| `minSalaryUsd`, `maxSalaryUsd` | Nonnegative annual USD salary thresholds. |
+| `seniority` | List of levels from `intern`, `junior`, `mid`, `senior`, `staff`, `lead`, `exec` and `unknown`. |
+| `roleCategory` | List of role families from `ai_ml`, `backend`, `frontend`, `fullstack`, `infra_devops`, `data`, `security`, `mobile`, `product_design`, `gtm_ops`, `research` and `other`. |
+| `techStack`, `techMatchMode` | Technology names, for example `["Python","PyTorch"]`. Match `any` (default) or `all`. |
+| `atsPlatforms`, `companySlugs` | Optional lists of providers and indexed companies. |
+| `visaSponsorship` | `any` (default), `yes` or `no`. |
+| `postedWithinDays` | Posting age from 1 to 365 days. |
+| `excludeAgencies`, `enrichedOnly` | Agency exclusion defaults to true. AI-only defaults to false for API input and is selected in the Console prefill. |
+| `sortBy` | `relevance` (default), `newest` or `salary_desc`. |
+| `maxTotalJobs` | From 1 to 5,000. API default 500, Console prefill 25. |
 
-`keywords` matches any substring in the title or technology tags. API limits default to 200 matches per board and 500 per run (maximum 1,000 and 5,000). Input order determines which boards fill the total cap. A failed board has its own error in OUTPUT. Check that summary before treating an empty dataset as an empty board. Deduplication is scoped to one run. A new run can deliver and charge for previously observed jobs.
+## Direct board mode
 
-Open **Output → Validated jobs** or choose JSON or CSV in the dataset export menu. Local CLI CSV exports escape spreadsheet formula prefixes. For data you intend to open in a spreadsheet, use the local exporter.
+Choose `direct` to fetch current listings from boards you are authorized to process. Use the employer’s board identifier as the slug. The original boards-only input and the `ai_tech_starter` preset continue to select direct mode when `mode` is omitted. The preset selects Figma (Greenhouse), Zoox (Lever) and Linear (Ashby).
 
-## Use with an MCP client
+```json
+{
+  "mode": "direct",
+  "boards": [
+    {"provider": "greenhouse", "slug": "figma"},
+    {"provider": "lever", "slug": "zoox"},
+    {"provider": "ashby", "slug": "linear"}
+  ],
+  "authorized": true,
+  "workplaceFilter": "remote",
+  "keywords": ["engineer", "Python"],
+  "maxJobsPerBoard": 50,
+  "maxTotalJobs": 100
+}
+```
 
-Configure this server in a client that supports Streamable HTTP and Apify OAuth. After publication, discover the Actor tool and submit the same input object as in Console. Empty input is a free way to verify the connection.
+For Workable, use `{"provider":"workable","slug":"your-account-slug"}`. The Actor reads the public account widget with job details enabled. Direct mode requires `authorized: true` and at least one board or the starter preset. Follow the board owner’s permissions and provider terms.
+
+Direct filters use the posting title, technology mentions, workplace evidence and disclosed salary. `keywords` matches any supplied substring in the title or technology tags. `minSalaryUsd` applies to the annualized USD lower bound. `maxJobsPerBoard` defaults to 200 and accepts up to 1,000. Check `OUTPUT.boards` for the status of each board, including partial-source failures.
+
+Explicit `mode: "feed"` selects indexed search even if boards are present. In feed mode, legacy keywords form the query when `query` is omitted. A legacy `workplaceFilter` supplies `remoteType` when omitted, with `remote` mapped to `any_remote`.
+
+## Field dictionary
+
+All three modes use the same 41 fields. Missing entries may be null, an empty list or an `unknown` classification. Use `key` to upsert records and `recordHash` to compare revisions. New runs can deliver the same key again.
+
+| Field | Meaning |
+| --- | --- |
+| `key` | Stable source identity. Direct jobs use `provider:lowercase-slug:jobId`. |
+| `provider` | ATS platform hosting the listing. |
+| `companySlug` | Company’s board identifier. |
+| `companyName` | Company display name, falling back to the slug when available. |
+| `jobId` | Provider posting ID or shortcode, as a string. |
+| `title` | Employer’s job title. |
+| `department` | Employer’s department or team. |
+| `workplace` | Legacy workplace classification such as remote, hybrid, onsite or unknown. |
+| `workplaceReason` | Evidence used to assign the workplace classification. |
+| `officeContradictionExcerpt` | Wording that conflicts with a remote label. Direct mode marks conflicting roles as unknown. |
+| `locations` | Published location labels. |
+| `remoteRegionEvidence` | Location labels or eligibility text supporting a remote region. |
+| `remoteType` | Remote eligibility classification, including geographic restrictions when supported. |
+| `salaryMin` | Disclosed lower base-pay amount in the source currency and period. |
+| `salaryMax` | Disclosed upper base-pay amount in the source currency and period. |
+| `salaryCurrency` | Source currency code, such as USD, GBP or EUR. |
+| `salaryPeriod` | Pay interval, such as hour, week, month or year. |
+| `salaryAnnualUsdEst` | Legacy annualized lower USD estimate. Direct mode uses 2,080 hours, 52 weeks or 12 months per year. |
+| `salarySourceText` | Salary evidence from the posting or a rendering of the structured source band. |
+| `salaryMinUsd` | Annual USD lower bound from the index or a disclosed USD band. |
+| `salaryMaxUsd` | Annual USD upper bound. Direct mode leaves non-USD conversions empty. |
+| `visaSponsorship` | Sponsorship classification, such as yes, no or unknown. |
+| `seniority` | Legacy seniority classification. Direct mode uses title evidence. |
+| `seniorityLevel` | Normalized career level. |
+| `roleCategory` | Role family used by the feed search. |
+| `techTags` | Legacy technology mentions extracted from the job. |
+| `techStack` | Technologies associated with the role. |
+| `isAgencySuspected` | Explicit signals of third-party recruiting where available. |
+| `aiOneLineSummary` | Short AI description when the index supplies one. Demo summaries are fictional. |
+| `enrichmentSource` | Provenance supplied by the index. Direct extraction uses `rules` and preview uses `synthetic`. |
+| `postedAt` | Publication time or date reported by the source. |
+| `jobUrl` | Link to the employer’s listing. |
+| `applyUrl` | Employer application URL, or the listing containing the application form. |
+| `sourceApiUrl` | Source posting API URL when available. |
+| `sourceWorkplaceType` | Employer’s original workplace label. |
+| `sourceIsRemote` | Employer’s original remote flag, when published. |
+| `contentHash` | Source content fingerprint. Direct mode includes normalized legacy fields and posting text. |
+| `capturedAt` | Capture time, using the feed observation or retrieval time when needed. |
+| `firstSeenAt` | First observation in the index. Direct and demo use the current run’s observation. |
+| `lastSeenAt` | Latest observation in the index. Direct and demo use the current run’s observation. |
+| `recordHash` | Revision fingerprint for the normalized record. Locally generated hashes exclude observation times. |
+
+## Integrations
+
+### n8n
+
+Use an **HTTP Request** node with the following settings. Store your Apify credential in an n8n Header Auth credential. A successful response contains the dataset items as a JSON array.
+
+```text
+Method                  POST
+URL                     https://api.apify.com/v2/acts/cinnamony_scape~cross-ats-career-site-jobs-api/run-sync-get-dataset-items
+Authentication          Header Auth (Authorization header, Bearer authentication)
+Send Body               On
+Body Content Type       JSON
+JSON                    {"mode":"feed","query":"AI Engineer","remoteType":"any_remote","enrichedOnly":true,"maxTotalJobs":25}
+```
+
+### Python
+
+```python
+import os
+import httpx
+
+url = "https://api.apify.com/v2/acts/cinnamony_scape~cross-ats-career-site-jobs-api/run-sync-get-dataset-items"
+response = httpx.post(
+    url,
+    headers={"Authorization": "Bearer " + os.environ["APIFY_TOKEN"]},
+    json={"mode": "feed", "query": "AI Engineer", "maxTotalJobs": 25},
+    timeout=120,
+)
+response.raise_for_status()
+for job in response.json():
+    print(job["title"], job["companyName"], job["jobUrl"])
+```
+
+### JavaScript (Node.js 18+)
+
+```js
+const url = "https://api.apify.com/v2/acts/cinnamony_scape~cross-ats-career-site-jobs-api/run-sync-get-dataset-items";
+const response = await fetch(url, {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.APIFY_TOKEN}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({mode: "feed", query: "AI Engineer", maxTotalJobs: 25})
+});
+if (!response.ok) throw new Error(`Apify returned HTTP ${response.status}`);
+const jobs = await response.json();
+console.table(jobs.map(({title, companyName, salaryMinUsd}) => ({title, companyName, salaryMinUsd})));
+```
+
+### MCP server
+
+Add the Actor to a Streamable HTTP MCP client, sign in through Apify OAuth, and invoke the Actor tool with the quickstart input. For a free test, send `{}` and read the run’s `OUTPUT` record.
 
 ```json
 {
   "mcpServers": {
-    "career-jobs": {
+    "startup-jobs": {
       "url": "https://mcp.apify.com/?actors=cinnamony_scape/cross-ats-career-site-jobs-api"
     }
   }
 }
 ```
 
-## Local export
+## Local export and service configuration
+
+Use Python 3.10+ with the pinned requirements. For a local feed search or a self-hosted Actor, supply `INTEL_FEED_API_TOKEN` through the environment. `INTEL_FEED_BASE_URL` defaults to `https://api-hub.sicbot.cn/feed/v1`. The hosted Actor reads its own service credentials.
 
 ```sh
 python -m src.cli --demo --out-dir work/demo
-python -m src.cli --boards greenhouse:figma,lever:zoox,ashby:linear --max-total-jobs 10 --out-dir work/live
+python -m src.cli --query "AI Engineer" --max-total-jobs 25 --out-dir work/feed
+python -m src.cli --boards greenhouse:figma,lever:zoox --max-total-jobs 10 --out-dir work/direct
 ```
 
-Supplying `--boards` declares authorization for those boards. Each command produces `jobs.json`, `jobs.csv` and `summary.json`.
-
-## Source permissions
-
-Use only public boards you own or have permission to process. Follow employer terms and applicable provider API terms, rate limits and reuse restrictions. Requests go directly to official read-only posting endpoints. This Actor handles published job listings and makes no applications. [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) · [Greenhouse legal terms](https://www.greenhouse.com/legal) · [Lever Postings API](https://github.com/lever/postings-api) · [Lever terms](https://www.lever.co/terms-of-service/) · [Ashby Job Postings API](https://developers.ashbyhq.com/docs/public-job-posting-api) · [Ashby terms](https://www.ashbyhq.com/terms)
+Each command writes `jobs.json`, `jobs.csv` and `summary.json`. Supplying `--boards` confirms authorization for the listed boards. The CSV exporter escapes spreadsheet formula prefixes.

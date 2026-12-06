@@ -1,9 +1,187 @@
 {
-  "title": "Choose authorized career boards or preview the sample",
-  "description": "Start with the prefilled input for a quick live sample of up to 25 jobs across Greenhouse, Lever, and Ashby. Set demoMode to true for the free synthetic preview.",
+  "title": "Search startup and tech jobs",
+  "description": "Find recent remote jobs in the pre-indexed feed. Start with the prefilled search or choose Demo for a free fictional preview.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
+    "mode": {
+      "type": "string",
+      "title": "Data source",
+      "description": "Search the index, fetch your own boards, or preview fictional jobs.",
+      "editor": "select",
+      "enum": [
+        "feed",
+        "direct",
+        "demo"
+      ],
+      "default": "feed",
+      "prefill": "feed"
+    },
+    "query": {
+      "type": "string",
+      "title": "Search query",
+      "description": "Search by job title or keywords.",
+      "editor": "textfield",
+      "prefill": "AI Engineer"
+    },
+    "remoteType": {
+      "type": "string",
+      "title": "Remote eligibility",
+      "description": "Filter by workplace and eligible region.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "any_remote",
+        "global_remote",
+        "us_remote",
+        "eu_remote",
+        "apac_remote",
+        "regional_remote",
+        "hybrid",
+        "onsite",
+        "unknown"
+      ],
+      "default": "all",
+      "prefill": "any_remote"
+    },
+    "minSalaryUsd": {
+      "type": "number",
+      "title": "Minimum annual USD base",
+      "description": "Include roles whose disclosed USD lower bound meets this threshold. Hourly rates assume 2,080 hours per year.",
+      "editor": "number",
+      "minimum": 0
+    },
+    "maxSalaryUsd": {
+      "type": "number",
+      "title": "Maximum annual USD salary",
+      "description": "Upper annual salary filter for the feed.",
+      "editor": "number",
+      "minimum": 0
+    },
+    "seniority": {
+      "type": "array",
+      "title": "Seniority",
+      "description": "Match any selected career level. Values: intern, junior, mid, senior, staff, lead, exec, unknown.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "pattern": "^(intern|junior|mid|senior|staff|lead|exec|unknown)$"
+      }
+    },
+    "roleCategory": {
+      "type": "array",
+      "title": "Role categories",
+      "description": "Match any selected role family. Values: ai_ml, backend, frontend, fullstack, infra_devops, data, security, mobile, product_design, gtm_ops, research, other.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "pattern": "^(ai_ml|backend|frontend|fullstack|infra_devops|data|security|mobile|product_design|gtm_ops|research|other)$"
+      }
+    },
+    "techStack": {
+      "type": "array",
+      "title": "Technology stack",
+      "description": "Enter technology names such as Python, PyTorch or Rust.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "techMatchMode": {
+      "type": "string",
+      "title": "Technology matching",
+      "description": "Require any or all listed technologies.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "all"
+      ],
+      "default": "any"
+    },
+    "atsPlatforms": {
+      "type": "array",
+      "title": "ATS platforms",
+      "description": "Limit the feed to these providers. Values: greenhouse, lever, ashby, workable.",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "pattern": "^(greenhouse|lever|ashby|workable)$"
+      }
+    },
+    "visaSponsorship": {
+      "type": "string",
+      "title": "Visa sponsorship",
+      "description": "Filter by evidence of sponsorship.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "yes",
+        "no"
+      ],
+      "default": "any"
+    },
+    "companySlugs": {
+      "type": "array",
+      "title": "Company slugs",
+      "description": "Optionally limit the feed to these indexed companies.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      }
+    },
+    "postedWithinDays": {
+      "type": "integer",
+      "title": "Posting age in days",
+      "description": "Include recent postings within this window.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 365,
+      "prefill": 30
+    },
+    "excludeAgencies": {
+      "type": "boolean",
+      "title": "Exclude suspected agencies",
+      "description": "Filter postings that explicitly describe recruiting for a client.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "enrichedOnly": {
+      "type": "boolean",
+      "title": "AI-enriched jobs only",
+      "description": "Require AI enrichment for every feed result.",
+      "editor": "checkbox",
+      "default": false,
+      "prefill": true
+    },
+    "sortBy": {
+      "type": "string",
+      "title": "Sort order",
+      "description": "Order matching jobs before applying the run limit.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "newest",
+        "salary_desc"
+      ],
+      "default": "relevance"
+    },
+    "maxTotalJobs": {
+      "type": "integer",
+      "title": "Maximum total jobs",
+      "description": "Maximum unique jobs to deliver for the run, subject to the remaining budget.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 500,
+      "prefill": 25
+    },
+    "demoMode": {
+      "type": "boolean",
+      "title": "Force synthetic preview",
+      "description": "Return fictional jobs in OUTPUT, even if boards were supplied.",
+      "editor": "checkbox",
+      "default": false
+    },
     "boards": {
       "type": "array",
       "title": "Public job boards",
@@ -19,7 +197,8 @@
             "enum": [
               "greenhouse",
               "lever",
-              "ashby"
+              "ashby",
+              "workable"
             ]
           },
           "slug": {
@@ -35,12 +214,14 @@
         ],
         "additionalProperties": false
       },
-      "maxItems": 50
+      "maxItems": 50,
+      "sectionCaption": "Direct Board Scrape Mode (Optional)",
+      "sectionDescription": "Choose Direct mode and confirm authorization to fetch public ATS boards."
     },
     "preset": {
       "type": "string",
       "title": "Board preset",
-      "description": "Leave empty boards on None for a free preview. AI tech starter selects live boards.",
+      "description": "AI tech starter selects Figma, Zoox and Linear in direct mode. Synthetic demo always selects the free preview.",
       "editor": "select",
       "enum": [
         "none",
@@ -52,15 +233,7 @@
         "Synthetic demo (free)",
         "AI tech starter (live)"
       ],
-      "default": "none",
-      "prefill": "ai_tech_starter"
-    },
-    "demoMode": {
-      "type": "boolean",
-      "title": "Force synthetic preview",
-      "description": "Return fictional jobs in OUTPUT, even if boards were supplied.",
-      "editor": "checkbox",
-      "default": false
+      "default": "none"
     },
     "workplaceFilter": {
       "type": "string",
@@ -85,20 +258,6 @@
         "type": "string"
       }
     },
-    "excludeAgencies": {
-      "type": "boolean",
-      "title": "Exclude suspected agencies",
-      "description": "Filter postings that explicitly describe recruiting for a client.",
-      "editor": "checkbox",
-      "default": true
-    },
-    "minSalaryUsd": {
-      "type": "number",
-      "title": "Minimum annual USD base",
-      "description": "Include roles whose disclosed USD lower bound meets this threshold. Hourly rates assume 2,080 hours per year.",
-      "editor": "number",
-      "minimum": 0
-    },
     "maxJobsPerBoard": {
       "type": "integer",
       "title": "Maximum jobs per board",
@@ -106,26 +265,14 @@
       "editor": "number",
       "minimum": 1,
       "maximum": 1000,
-      "default": 200,
-      "prefill": 10
-    },
-    "maxTotalJobs": {
-      "type": "integer",
-      "title": "Maximum total jobs",
-      "description": "Upper bound across all boards. Your run budget can lower this further.",
-      "editor": "number",
-      "minimum": 1,
-      "maximum": 5000,
-      "default": 500,
-      "prefill": 25
+      "default": 200
     },
     "authorized": {
       "type": "boolean",
       "title": "I am authorized to process these boards",
-      "description": "Required for live boards, including the AI tech starter preset.",
+      "description": "Confirm permission to process the selected boards when using direct mode.",
       "editor": "checkbox",
-      "default": false,
-      "prefill": true
+      "default": false
     }
   }
 }
