@@ -1,6 +1,6 @@
 {
   "title": "Choose authorized career boards or preview the sample",
-  "description": "Empty input runs the free synthetic preview.",
+  "description": "Start with the prefilled input for a quick live sample of up to 25 jobs across Greenhouse, Lever, and Ashby. Set demoMode to true for the free synthetic preview.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
@@ -52,7 +52,8 @@
         "Synthetic demo (free)",
         "AI tech starter (live)"
       ],
-      "default": "none"
+      "default": "none",
+      "prefill": "ai_tech_starter"
     },
     "demoMode": {
       "type": "boolean",
@@ -105,7 +106,8 @@
       "editor": "number",
       "minimum": 1,
       "maximum": 1000,
-      "default": 200
+      "default": 200,
+      "prefill": 10
     },
     "maxTotalJobs": {
       "type": "integer",
@@ -114,14 +116,16 @@
       "editor": "number",
       "minimum": 1,
       "maximum": 5000,
-      "default": 500
+      "default": 500,
+      "prefill": 25
     },
     "authorized": {
       "type": "boolean",
       "title": "I am authorized to process these boards",
       "description": "Required for live boards, including the AI tech starter preset.",
       "editor": "checkbox",
-      "default": false
+      "default": false,
+      "prefill": true
     }
   }
 }

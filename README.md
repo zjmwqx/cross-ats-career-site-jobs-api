@@ -4,9 +4,11 @@ Turn Career Site Job Listings from boards you choose into one JSON or CSV feed. 
 
 Build a Remote Jobs Dataset with office-policy evidence, or feed an AI Agent MCP workflow with salary bounds, stack tags and change hashes. A role labeled “Remote” that requires three office days a week is classified as `unknown` and includes the conflicting sentence. Live delivery costs **$2.50 / 1,000 jobs**, with zero startup fee and zero proxy overhead. At a comparison price of $12 / 1,000, a 4,000-row run costs $10 here versus $48. Apify's run pricing panel shows the effective price.
 
-## Try four fictional jobs for free
+## Quickstart
 
-Run with empty input `{}`. Open **Output → Synthetic demo result** (Storage → Key-value store → OUTPUT). Four fictional postings exercise all three adapters, including a conflicting remote label and an hourly USD range. The preview makes zero network requests to job boards and inserts zero dataset items. You can apply the filters to this preview.
+Click **Start** with the prefilled input to collect up to 25 real, normalized jobs from Figma (Greenhouse), Zoox (Lever), and Linear (Ashby). Open **Output → Validated jobs** to view the records in the **Default Dataset**.
+
+Set `demoMode: true` for the synthetic preview at **$0.000 in Actor event charges**. An empty API input `{}` also runs the preview. Open **Output → Synthetic demo result** (Storage → Key-value store → OUTPUT). Four fictional postings exercise all three adapters, including a conflicting remote label and an hourly USD range. The preview makes zero network requests to job boards and inserts zero dataset items. You can apply the filters to this preview.
 
 ## Run on your own boards
 
@@ -37,7 +39,7 @@ With the preset, use `{"preset":"ai_tech_starter","authorized":true,"maxTotalJob
 | `seniority`, `techTags`, `isAgencySuspected` | Title-based seniority, technology mentions and explicit third-party recruiting language. Agency filtering defaults on. |
 | `postedAt`, `capturedAt`, `jobUrl`, `applyUrl`, `sourceApiUrl` | Employer publication time when supplied, UTC capture time and original links. Greenhouse links to the job page containing its application form. |
 
-`keywords` matches any substring in the title or technology tags. Limits default to 200 matches per board and 500 per run (maximum 1,000 and 5,000). Input order determines which boards fill the total cap. A failed board has its own error in OUTPUT. Check that summary before treating an empty dataset as an empty board. Deduplication is scoped to one run. A new run can deliver and charge for previously observed jobs.
+`keywords` matches any substring in the title or technology tags. API limits default to 200 matches per board and 500 per run (maximum 1,000 and 5,000). Input order determines which boards fill the total cap. A failed board has its own error in OUTPUT. Check that summary before treating an empty dataset as an empty board. Deduplication is scoped to one run. A new run can deliver and charge for previously observed jobs.
 
 Open **Output → Validated jobs** or choose JSON or CSV in the dataset export menu. Local CLI CSV exports escape spreadsheet formula prefixes. For data you intend to open in a spreadsheet, use the local exporter.
 

@@ -17,6 +17,7 @@ def budget_limit(manager, requested, env_limit=None):
     info = manager.get_pricing_info()
     if not info.is_pay_per_event:
         return requested
+    # Store Discounts can lower the effective dataset item price.
     price = info.per_event_prices.get(EVENT)
     if price is None or not 0 < price <= PRICE or any(
         v > 0 for k, v in info.per_event_prices.items() if k != EVENT
